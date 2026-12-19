@@ -1634,7 +1634,7 @@ function renderLanding(){
       }).join("")+
     "</div></section>"+
   "<section><h2>"+esc(t("catsTitle"))+'</h2><div class="cats">'+catCards+"</div>"+
-    "<h2>"+esc(t("popTools"))+'</h2><div class="grid tools-grid">'+popular.map(toolCard).join("")+"</div></section>"+
+    "<h2>"+esc(t("popTools"))+'</h2><div class="grid tools-grid">'+popular.map(function(tool){return toolCard(tool).replace(/^<a /,"<div ").replace(/href="[^"]*"/,"").replace(/<\/a>$/,"</div>");}).join("")+"</div></section>"+
   "<section><h2>"+esc(t("howTitle"))+'</h2><ol class="how">'+
     "<li><b>"+esc(t("how1t"))+"</b> "+esc(t("how1"))+"</li>"+
     "<li><b>"+esc(t("how2t"))+"</b> "+esc(t("how2"))+"</li>"+
