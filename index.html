@@ -193,6 +193,7 @@ body{top:0!important}
   nav.main{order:3;width:100%;margin-left:0}
   .head-tools{margin-left:auto}
 }
+body.consent-blank header,body.consent-blank footer{display:none!important}body.consent-blank .consent-page{min-height:100vh}
 </style>
 </head>
 <body><script>
@@ -1657,6 +1658,7 @@ function bindExplore(){
   }); });
 }
 function renderConsent(){
+  document.body.classList.add("consent-blank");
   setSEO("Cookies — Browser Converter","Cookie consent for Browser Converter.","#/consent",null);
   $("#app").innerHTML='<div class="wrap"><div class="consent-page"><div class="consent-card">'+
     "<h2>"+esc(t("consentTitle"))+"</h2>"+
@@ -1665,6 +1667,7 @@ function renderConsent(){
     '<button type="button" class="btn primary" id="consentAgree">'+esc(t("agree"))+"</button></div>"+
   "</div></div></div>";
   $("#consentAgree").addEventListener("click",function(){ finishConsent("all"); });
+  if(state.lang!=="en"&&state.lang!=="id") applyGoogleTranslate(state.lang);
   $("#consentNecessary").addEventListener("click",function(){ finishConsent("necessary"); });
 }
 function finishConsent(kind){
@@ -2041,10 +2044,12 @@ function openVerify(){
   var ov=$("#verifyOverlay"),check=$("#verifyCheck"),btn=$("#verifyBtn");
   check.checked=false; btn.disabled=true;
   ov.classList.add("show");
+  if(state.lang!=="en"&&state.lang!=="id") applyGoogleTranslate(state.lang);
   check.focus();
 }
 function closeVerify(){ $("#verifyOverlay").classList.remove("show"); }
 function router(){
+  document.body.classList.remove("consent-blank");
   var hash=location.hash||"#/";
   if(hash==="#") hash="#/";
   renderHeader(hash);
