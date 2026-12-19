@@ -2050,7 +2050,7 @@ function openVerify(){
 function closeVerify(){ $("#verifyOverlay").classList.remove("show"); }
 function router(){
   document.body.classList.remove("consent-blank");
-  var hash=location.hash||"#/";
+  var hash=location.hash||("#"+location.pathname);
   if(hash==="#") hash="#/";
   renderHeader(hash);
   if(hash==="#/"||hash===""){ renderLanding(); return; }
