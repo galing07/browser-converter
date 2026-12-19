@@ -2099,8 +2099,8 @@ function applyGoogleTranslate(code){
       var combo=document.querySelector(".goog-te-combo");
       tries++;
       if(combo){
-        combo.value=code;
-        combo.dispatchEvent(new Event("change"));
+        if(combo.value===code){combo.value="en";combo.dispatchEvent(new Event("change"));}
+        setTimeout(function(){combo.value=code;combo.dispatchEvent(new Event("change"));},60);
         clearInterval(iv);
       } else if(tries>30) clearInterval(iv);
     },120);
