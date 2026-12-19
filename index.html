@@ -2099,7 +2099,7 @@ function applyGoogleTranslate(code){
       var combo=document.querySelector(".goog-te-combo");
       tries++;
       if(combo){
-        [0,400,1000,2000].forEach(function(d){setTimeout(function(){var c=document.querySelector(".goog-te-combo");if(c){c.value=code;c.dispatchEvent(new Event("change"));}},d);});
+        combo.value="";[0,300,900,1800].forEach(function(d){setTimeout(function(){var c=document.querySelector(".goog-te-combo");if(c){c.value=code;c.dispatchEvent(new Event("change"));}},d);});
         clearInterval(iv);
       } else if(tries>30) clearInterval(iv);
     },120);
