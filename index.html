@@ -2122,7 +2122,11 @@ function setLanguage(code){
     router(); return;
   }
   if(prev==="id") router();
-  try{document.cookie="googtrans=/en/"+code+";path=/";}catch(e){}
+  try{var exp2=";expires=Thu, 01 Jan 1970 00:00:00 GMT;path=/";
+    document.cookie="googtrans="+exp2;
+    document.cookie="googtrans="+exp2+";domain="+location.hostname;
+    document.cookie="googtrans="+exp2+";domain=."+location.hostname;
+    document.cookie="googtrans=/en/"+code+";path=/";}catch(e){}
   if(!gtReady){ location.reload(); return; }
   applyGoogleTranslate(code);
 }
