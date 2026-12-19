@@ -231,7 +231,7 @@ body.consent-blank header,body.consent-blank footer{display:none!important}body.
   <div class="modal">
     <h2 id="verifyTitle"></h2>
     <p class="muted" id="verifyText"></p>
-    <label class="verify-box"><input type="checkbox" id="verifyCheck" /><span id="verifyLabel"></span></label>
+    <div id="turnstileBox" style="margin:18px 0;display:flex;justify-content:center"></div>
     <div class="actions" style="margin-top:0">
       <button class="btn primary" id="verifyBtn" type="button" disabled></button>
       <button class="btn" id="verifyCancel" type="button"></button>
@@ -1569,8 +1569,24 @@ function toolFaq(tool){
 }
 
 /* ================= chrome ================= */
+function botScore(){
+  var sc=0;
+  try{
+    if(navigator.webdriver)sc+=3;
+    if(!navigator.languages||!navigator.languages.length)sc+=2;
+    if(!screen.width||!screen.height)sc+=2;
+    if(/HeadlessChrome|PhantomJS|bot|crawler|spider/i.test(navigator.userAgent))sc+=3;
+    if(window.callPhantom||window._phantom)sc+=3;
+    if(!navigator.plugins&&/Win|Mac|Linux/.test(navigator.platform||"")&&!/Mobile/.test(navigator.userAgent))sc+=1;
+  }catch(e){}
+  return sc;
+}
+window.__bcAdsAllowed=function(){
+  return state.verified&&state.consent==="all"&&botScore()<3;
+};
 function adSlot(kind){
-  return '<div class="ad-slot" role="complementary" aria-label="'+esc(t("adTag"))+'">'+
+  var allowed=window.__bcAdsAllowed();
+  return '<div class="ad-slot" data-ads-allowed="'+(allowed?"1":"0")+'" role="complementary" aria-label="'+esc(t("adTag"))+'">'+
     '<div class="ad-tag">'+esc(t("adTag"))+'</div>'+
     '<div class="ad-kind">Adsterra '+esc(kind)+'</div>'+
     '<div class="ad-note">'+esc(t("adPlaceholder"))+(state.consent!=="all"?" · "+esc(t("adAfterConsent")):"")+"</div></div>";
@@ -2038,13 +2054,25 @@ function goGated(route){
   if(state.verified){ location.hash="#/consent"; return; }
   openVerify();
 }
+var tsToken=null,tsWidget=null;
 function openVerify(){
   renderHeader(location.hash||"#/");
-  var ov=$("#verifyOverlay"),check=$("#verifyCheck"),btn=$("#verifyBtn");
-  check.checked=false; btn.disabled=true;
+  var ov=$("#verifyOverlay"),btn=$("#verifyBtn");
+  tsToken=null; btn.disabled=true;
+  function renderTs(){
+    if(!window.turnstile){setTimeout(renderTs,200);return;}
+    var box=$("#turnstileBox"); box.innerHTML="";
+    tsWidget=turnstile.render(box,{sitekey:"0x4AAAAAAG0M0vQLMCv2eA_W",theme:state.theme,language:state.lang==="id"?"id":state.lang,
+      callback:function(tok){tsToken=tok;btn.disabled=false;},
+      "expired-callback":function(){tsToken=null;btn.disabled=true;},
+      "error-callback":function(){tsToken=null;btn.disabled=true;}});
+  }
+  if(!document.querySelector('script[src*="challenges.cloudflare.com/turnstile"]')){
+    var sc=document.createElement("script");sc.src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit";sc.async=true;document.head.appendChild(sc);
+  }
+  renderTs();
   ov.classList.add("show");
   if(state.lang!=="en"&&state.lang!=="id") applyGoogleTranslate(state.lang);
-  check.focus();
 }
 function closeVerify(){ $("#verifyOverlay").classList.remove("show"); }
 function router(){
@@ -2143,14 +2171,18 @@ $("#themeBtn").addEventListener("click",function(){
   renderHeader(location.hash||"#/");
 });
 $("#langSel").addEventListener("change",function(e){ setLanguage(e.target.value); });
-$("#verifyCheck").addEventListener("change",function(e){ $("#verifyBtn").disabled=!e.target.checked; });
 $("#verifyBtn").addEventListener("click",function(){
-  if(!$("#verifyCheck").checked) return;
+  if(!tsToken) return;
+  var btn=$("#verifyBtn"); btn.disabled=true;
+  fetch("/api/turnstile/verify",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({token:tsToken})})
+  .then(function(r){return r.json();}).then(function(d){
+    if(!d.success){btn.disabled=false;return;}
   state.verified=true;try{sessionStorage.setItem("bc_human","1")}catch(e){}
   closeVerify();
   if(state.consent){ location.hash=state.pendingRoute||"#/tools"; }
   else if(location.hash==="#/consent") router();
   else location.hash="#/consent";
+  }).catch(function(){btn.disabled=false;});
 });
 $("#verifyCancel").addEventListener("click",function(){
   closeVerify();
