@@ -2111,7 +2111,7 @@ function setLanguage(code){
   state.lang=code;try{localStorage.setItem("bc_lang",code)}catch(e){}
   document.documentElement.lang=code;
   document.documentElement.dir=(code==="ar")?"rtl":"ltr";
-  var prevGt=prev!=="en"&&prev!=="id";
+  var prevGt=gtReady;
   if(code==="en"||code==="id"){
     if(prevGt){
       try{var exp=";expires=Thu, 01 Jan 1970 00:00:00 GMT;path=/";
