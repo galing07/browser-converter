@@ -2124,6 +2124,7 @@ function setLanguage(code){
   }
   if(prev==="id") router();
   try{document.cookie="googtrans=/en/"+code+";path=/";}catch(e){}
+  if(!gtReady){ location.reload(); return; }
   applyGoogleTranslate(code);
 }
 
