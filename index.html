@@ -2156,6 +2156,7 @@ document.addEventListener("dragstart",function(e){if(e.target.tagName==="IMG")e.
 document.documentElement.setAttribute("data-theme",state.theme);
 window.addEventListener("hashchange",router);
 router();
+loadGoogleTranslate(function(){});
 if(state.lang&&state.lang!=="en"){document.documentElement.lang=state.lang;document.documentElement.dir=(state.lang==="ar")?"rtl":"ltr";if(state.lang!=="id")applyGoogleTranslate(state.lang);}
 </script>
 </body>
