@@ -199,7 +199,6 @@ body.consent-blank header,body.consent-blank footer{display:none!important}body.
 <body><script>
 (function(){
   if(location.hash.indexOf('#/')===0){history.replaceState(null,'',location.hash.slice(1)||'/');}
-  if(location.pathname!=='/'&&!location.hash){history.replaceState(null,'',location.pathname+'#'+location.pathname);}
   window.addEventListener('hashchange',function(){
     var p=location.hash.slice(1)||'/';
     if(location.pathname!==p)history.replaceState(null,'',p);
