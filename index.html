@@ -193,7 +193,6 @@ body{top:0!important}
   nav.main{order:3;width:100%;margin-left:0}
   .head-tools{margin-left:auto}
 }
-main{transition:opacity .18s ease}main.lang-fade{opacity:.25}
 </style>
 </head>
 <body><script>
@@ -2107,19 +2106,25 @@ function applyGoogleTranslate(code){
     },120);
   });
 }
-var langTimer=null;
 function setLanguage(code){
-  clearTimeout(langTimer);
-  var main=document.querySelector("main"); if(main)main.classList.add("lang-fade");
-  langTimer=setTimeout(function(){
-    state.lang=code;try{localStorage.setItem("bc_lang",code)}catch(e){}
-    document.documentElement.lang=code==="zh-CN"?"zh-CN":code;
-    document.documentElement.dir=(code==="ar")?"rtl":"ltr";
-    var y=window.scrollY; router(); window.scrollTo(0,y);
-    if(code!=="en"&&code!=="id") applyGoogleTranslate(code);
-    else if(gtReady) applyGoogleTranslate(code);
-    setTimeout(function(){var m=document.querySelector("main");if(m)m.classList.remove("lang-fade");},350);
-  },220);
+  var prev=state.lang; if(code===prev) return;
+  state.lang=code;try{localStorage.setItem("bc_lang",code)}catch(e){}
+  document.documentElement.lang=code;
+  document.documentElement.dir=(code==="ar")?"rtl":"ltr";
+  var prevGt=prev!=="en"&&prev!=="id";
+  if(code==="en"||code==="id"){
+    if(prevGt){
+      try{var exp=";expires=Thu, 01 Jan 1970 00:00:00 GMT;path=/";
+        document.cookie="googtrans="+exp;
+        document.cookie="googtrans="+exp+";domain="+location.hostname;
+        document.cookie="googtrans="+exp+";domain=."+location.hostname;}catch(e){}
+      location.reload(); return;
+    }
+    router(); return;
+  }
+  if(prev==="id") router();
+  try{document.cookie="googtrans=/en/"+code+";path=/";}catch(e){}
+  applyGoogleTranslate(code);
 }
 
 /* ================= init ================= */
