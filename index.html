@@ -1852,7 +1852,7 @@ function renderTool(tool){
       '<div class="faq"><h2>'+esc(t("faqTitle"))+"</h2>"+
       faq.map(function(f){ return "<details><summary>"+esc(f.q)+"</summary><p>"+esc(f.a)+"</p></details>"; }).join("")+"</div>"+
       "<h2>"+esc(t("related"))+'</h2><div class="related">'+
-      related.map(function(r){ return '<a class="chip" href="#/tool/'+r.id+'">'+esc(toolName(r))+"</a>"; }).join("")+"</div>"+
+      related.map(function(r){ return '<a class="chip" href="/tool/'+r.id+'">'+esc(toolName(r))+"</a>"; }).join("")+"</div>"+
     "</div></section></div>";
   renderToolStep(tool);
   window.scrollTo(0,0);
