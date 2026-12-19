@@ -246,7 +246,7 @@ body{top:0!important}
 "use strict";
 /* ================= state ================= */
 var state = {
-  verified:false, consent:null, lang:"en", theme:"dark",
+  verified:(function(){try{return sessionStorage.getItem("bc_human")==="1"}catch(e){return false}})(), consent:(function(){try{return localStorage.getItem("bc_cookie_consent")}catch(e){return null}})(), lang:(function(){try{return localStorage.getItem("bc_lang")||"en"}catch(e){return "en"}})(), theme:(function(){try{return localStorage.getItem("bc_theme")||"dark"}catch(e){return "dark"}})(),
   pendingRoute:"#\/tools", catFilter:"all", query:"",
   toolStep:"input", currentFiles:{}, lastResult:null, objectUrls:[]
 };
@@ -1667,7 +1667,7 @@ function renderConsent(){
   $("#consentNecessary").addEventListener("click",function(){ finishConsent("necessary"); });
 }
 function finishConsent(kind){
-  state.consent=kind;
+  state.consent=kind;try{localStorage.setItem("bc_cookie_consent",kind)}catch(e){} if(kind==="all")loadAnalytics();
   var dest=state.pendingRoute||"#/tools";
   if(location.hash===dest) router(); else location.hash=dest;
 }
@@ -1734,7 +1734,7 @@ function renderStatic(page){
       "<h1>Privacy</h1>"+
       '<p class="lead">Your files never leave your device. That is the whole design.</p>'+
       "<h2>Files</h2><p>All conversion happens locally in your browser tab. Files you add are held in tab memory only, are never uploaded, and disappear when you close or reload the tab. There are no accounts and no conversion history.</p>"+
-      "<h2>Cookies and consent</h2><p>Before entering the tools you are asked about cookies. Your choice is kept only for this browsing session in this build. Advertising slots on the tools pages are labeled placeholders with no ad code installed yet, so they set no cookies. If real ad codes are added later, they will load only after you choose <b>Agree</b>, and this page will be updated first.</p>"+
+      "<h2>Cookies and consent</h2><p>Before entering the tools you are asked about cookies. Your choice is saved on your device. Advertising slots on the tools pages are labeled placeholders with no ad code installed yet, so they set no cookies. If real ad codes are added later, they will load only after you choose <b>Agree</b>, and this page will be updated first.</p>"+
       "<h2>Languages</h2><p>English and Indonesia are built in. Choosing another language loads Google Translate, a third-party service that may set its own cookies and receives the page text (never your files) to translate it.</p>"+
       "<h2>Libraries</h2><p>The open-source conversion libraries (pdf-lib, PDF.js, JSZip, qrcode-generator) are bundled with this site and load from the same origin — no third-party CDN is involved in converting your files. Only the font is loaded from Google Fonts, which reveals your IP address to Google, as with most websites, but never your file contents.</p>"},
     disclaimer:{title:"Disclaimer — Browser Converter",body:
@@ -2106,7 +2106,7 @@ function applyGoogleTranslate(code){
   });
 }
 function setLanguage(code){
-  state.lang=code;
+  state.lang=code;try{localStorage.setItem("bc_lang",code)}catch(e){}
   document.documentElement.lang=code==="zh-CN"?"zh-CN":code;
   document.documentElement.dir=(code==="ar")?"rtl":"ltr";
   router();
@@ -2117,7 +2117,7 @@ function setLanguage(code){
 /* ================= init ================= */
 $("#year").textContent=new Date().getFullYear();
 $("#themeBtn").addEventListener("click",function(){
-  state.theme=state.theme==="dark"?"light":"dark";
+  state.theme=state.theme==="dark"?"light":"dark";try{localStorage.setItem("bc_theme",state.theme)}catch(e){}
   document.documentElement.setAttribute("data-theme",state.theme);
   renderHeader(location.hash||"#/");
 });
@@ -2125,7 +2125,7 @@ $("#langSel").addEventListener("change",function(e){ setLanguage(e.target.value)
 $("#verifyCheck").addEventListener("change",function(e){ $("#verifyBtn").disabled=!e.target.checked; });
 $("#verifyBtn").addEventListener("click",function(){
   if(!$("#verifyCheck").checked) return;
-  state.verified=true;
+  state.verified=true;try{sessionStorage.setItem("bc_human","1")}catch(e){}
   closeVerify();
   if(state.consent){ location.hash=state.pendingRoute||"#/tools"; }
   else if(location.hash==="#/consent") router();
@@ -2136,6 +2136,11 @@ $("#verifyCancel").addEventListener("click",function(){
   if(location.hash!=="#/"&&location.hash!=="") location.hash="#/";
   else router();
 });
+window.loadAnalytics=function(){if(document.querySelector('script[src="/_vercel/insights/script.js"]'))return;var sc=document.createElement("script");sc.defer=true;sc.src="/_vercel/insights/script.js";document.body.appendChild(sc);};
+if(state.consent==="all")loadAnalytics();
+document.addEventListener("contextmenu",function(e){if(e.target.closest("input,textarea,select,[contenteditable]"))return;e.preventDefault();});
+document.addEventListener("dragstart",function(e){if(e.target.tagName==="IMG")e.preventDefault();});
+document.documentElement.setAttribute("data-theme",state.theme);
 window.addEventListener("hashchange",router);
 router();
 </script>
