@@ -2163,7 +2163,7 @@ if(state.consent==="all")loadAnalytics();
 document.addEventListener("contextmenu",function(e){if(e.target.closest("input,textarea,select,[contenteditable]"))return;e.preventDefault();});
 document.addEventListener("dragstart",function(e){if(e.target.tagName==="IMG")e.preventDefault();});
 document.documentElement.setAttribute("data-theme",state.theme);
-window.addEventListener("hashchange",router);
+window.addEventListener("hashchange",router);window.addEventListener("popstate",router);
 router();
 loadGoogleTranslate(function(){});
 if(state.lang&&state.lang!=="en"){document.documentElement.lang=state.lang;document.documentElement.dir=(state.lang==="ar")?"rtl":"ltr";if(state.lang!=="id")applyGoogleTranslate(state.lang);}
