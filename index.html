@@ -193,6 +193,7 @@ body{top:0!important}
   nav.main{order:3;width:100%;margin-left:0}
   .head-tools{margin-left:auto}
 }
+main{transition:opacity .18s ease}main.lang-fade{opacity:.25}
 </style>
 </head>
 <body><script>
@@ -2074,7 +2075,7 @@ function router(){
 var gtLoaded=false,gtReady=false;
 function loadGoogleTranslate(cb){
   if(gtReady){ cb(); return; }
-  if(gtLoaded){ var iv=setInterval(function(){ if(gtReady){ clearInterval(iv); cb(); } },300);
+  if(gtLoaded){ var iv=setInterval(function(){ if(gtReady){ clearInterval(iv); cb(); } },120);
     setTimeout(function(){ clearInterval(iv); },8000); return; }
   gtLoaded=true;
   window.__bcTranslateInit=function(){
@@ -2103,16 +2104,22 @@ function applyGoogleTranslate(code){
         combo.dispatchEvent(new Event("change"));
         clearInterval(iv);
       } else if(tries>30) clearInterval(iv);
-    },300);
+    },120);
   });
 }
+var langTimer=null;
 function setLanguage(code){
-  state.lang=code;try{localStorage.setItem("bc_lang",code)}catch(e){}
-  document.documentElement.lang=code==="zh-CN"?"zh-CN":code;
-  document.documentElement.dir=(code==="ar")?"rtl":"ltr";
-  router();
-  if(code!=="en"&&code!=="id") applyGoogleTranslate(code);
-  else if(gtReady) applyGoogleTranslate(code);
+  clearTimeout(langTimer);
+  var main=document.querySelector("main"); if(main)main.classList.add("lang-fade");
+  langTimer=setTimeout(function(){
+    state.lang=code;try{localStorage.setItem("bc_lang",code)}catch(e){}
+    document.documentElement.lang=code==="zh-CN"?"zh-CN":code;
+    document.documentElement.dir=(code==="ar")?"rtl":"ltr";
+    var y=window.scrollY; router(); window.scrollTo(0,y);
+    if(code!=="en"&&code!=="id") applyGoogleTranslate(code);
+    else if(gtReady) applyGoogleTranslate(code);
+    setTimeout(function(){var m=document.querySelector("main");if(m)m.classList.remove("lang-fade");},350);
+  },220);
 }
 
 /* ================= init ================= */
@@ -2144,6 +2151,7 @@ document.addEventListener("dragstart",function(e){if(e.target.tagName==="IMG")e.
 document.documentElement.setAttribute("data-theme",state.theme);
 window.addEventListener("hashchange",router);
 router();
+if(state.lang&&state.lang!=="en"){document.documentElement.lang=state.lang;document.documentElement.dir=(state.lang==="ar")?"rtl":"ltr";if(state.lang!=="id")applyGoogleTranslate(state.lang);}
 </script>
 </body>
 </html>
