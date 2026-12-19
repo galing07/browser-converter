@@ -2061,7 +2061,7 @@ function openVerify(){
   function renderTs(){
     if(!window.turnstile){setTimeout(renderTs,200);return;}
     var box=$("#turnstileBox"); box.innerHTML="";
-    tsWidget=turnstile.render(box,{sitekey:"0x4AAAAAAG0M0vQLMCv2eA_W",theme:state.theme,language:state.lang==="id"?"id":state.lang,
+    tsWidget=turnstile.render(box,{sitekey:"0x4AAAAAAG3TLUayY8JdKLVH",theme:state.theme,language:state.lang==="id"?"id":state.lang,
       callback:function(tok){tsToken=tok;btn.disabled=false;},
       "expired-callback":function(){tsToken=null;btn.disabled=true;},
       "error-callback":function(){tsToken=null;btn.disabled=true;}});
