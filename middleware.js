@@ -1,4 +1,4 @@
-export const config = { matcher: ['/((?!_vercel|.*\\..*).*)'] };
+export const config = { matcher: ['/((?!api/|_vercel|.*\\..*).*)'] };
 const TITLES = {
   '/tools': 'All Converter Tools — Browser Converter',
   '/about': 'About — Browser Converter',
