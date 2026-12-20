@@ -232,6 +232,7 @@ body.consent-blank header,body.consent-blank footer{display:none!important}body.
     <h2 id="verifyTitle"></h2>
     <p class="muted" id="verifyText"></p>
     <div id="turnstileBox" style="margin:18px 0;display:flex;justify-content:center"></div>
+    <p id="verifyError" role="alert" style="display:none;color:#e5484d;font-size:13px;margin:0 0 12px"></p>
     <div class="actions" style="margin-top:0">
       <button class="btn primary" id="verifyBtn" type="button" disabled></button>
       <button class="btn" id="verifyCancel" type="button"></button>
@@ -2062,7 +2063,7 @@ function openVerify(){
     if(!window.turnstile){setTimeout(renderTs,200);return;}
     var box=$("#turnstileBox"); box.innerHTML="";
     tsWidget=turnstile.render(box,{sitekey:"0x4AAAAAAG3TLUayY8JdKLVH",theme:state.theme,language:state.lang==="id"?"id":state.lang,
-      callback:function(tok){tsToken=tok;btn.disabled=false;},
+      callback:function(tok){tsToken=tok;btn.disabled=false;var ve=$("#verifyError");if(ve)ve.style.display="none";},
       "expired-callback":function(){tsToken=null;btn.disabled=true;},
       "error-callback":function(){tsToken=null;btn.disabled=true;}});
   }
@@ -2175,7 +2176,7 @@ $("#verifyBtn").addEventListener("click",function(){
   var btn=$("#verifyBtn"); btn.disabled=true;
   fetch("/api/turnstile/verify",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({token:tsToken})})
   .then(function(r){return r.json();}).then(function(d){
-    if(!d.success){btn.disabled=false;return;}
+    if(!d.success){tsToken=null;var ve=$("#verifyError");if(ve){ve.textContent="Verification failed"+(d.codes&&d.codes.length?" ("+d.codes.join(", ")+")":"")+". Please try again.";ve.style.display="block";}try{if(window.turnstile&&tsWidget!==null)turnstile.reset(tsWidget);}catch(e){}return;}
   state.verified=true;try{sessionStorage.setItem("bc_human","1")}catch(e){}
   closeVerify();
   if(state.consent){ location.hash=state.pendingRoute||"#/tools"; }
